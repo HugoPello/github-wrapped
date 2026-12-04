@@ -6,9 +6,9 @@
 
 ## Current Status
 
-- **Current Phase:** `Phase 3 — Integration, Dynamic OG Image & Shareability` (Completed & Double-Approved in High Effort — Awaiting User Commit, Merge & Cleanup)
-- **Active Worktrees:** `C:\Users\hugop\.t3\worktrees\github-wrapped\t3-8d353bbd-8b0ab61bc144218a` (branch `t3/story-viewer-og-share-card`)
-- **Next Action:** User commits, merges `t3/story-viewer-og-share-card` into `main`, pushes, and removes the worktree/branch. Then we run **Phase 4 (Final Polish, Responsive/A11y Audit & Vercel Deploy README)**.
+- **Current Phase:** `Phase 4 — Final Polish, QA & Vercel Deploy Ready` (Completed & Reviewed — Awaiting Final User Commit, Merge & Cleanup)
+- **Active Worktrees:** `C:\Users\hugop\.t3\worktrees\github-wrapped\t3-4cd0bc91-2a0e7d2fb40535c3` (branch `t3/final-polish-a11y-readme`)
+- **Next Action:** User commits, merges `t3/final-polish-a11y-readme` into `main`, pushes, removes the worktree/branch, and deploys to Vercel!
 
 ---
 
@@ -45,8 +45,8 @@ Once `t3/scaffold-contracts-and-mocks` is merged into `main`, the following file
 | **Phase 1** | `t3/scaffold-contracts-and-mocks` | Claude Opus 5.5 (`medium`) | Gemini 4 Hydrogen (`medium`) | Next.js scaffold, Tailwind v4, Framer Motion, Zod, Vitest, `src/types/wrapped.ts`, `src/lib/mocks/*`, `.env.example` | **Merged to `main`** |
 | **Phase 2A** *(parallel)* | `t3/backend-data-engine-wrapped-api` | Claude Opus 5.5 (`medium`) | Gemini 4 Hydrogen (`high`) | `src/lib/github/*`, `src/lib/stats/*`, `src/lib/ai/*`, `src/lib/cache/*`, `src/app/api/wrapped/[username]/route.ts`, unit tests | **Merged to `main`** |
 | **Phase 2B** *(parallel)* | `t3/landing-page-story-player` | Gemini 4 Neon (`medium`) | Claude Haiku 5.5 (`high`) | `src/app/page.tsx`, `src/app/demo/page.tsx`, `src/app/globals.css`, `src/app/layout.tsx`, `src/components/landing/*`, `src/components/stories/*` (using mocks) | **Merged to `main`** |
-| **Phase 3** | `t3/story-viewer-og-share-card` | Claude Opus 5.5 (`medium`) | Gemini 4 Hydrogen + Claude Haiku 5.5 (`high`) | `src/lib/wrapped/*`, `src/app/[username]/page.tsx`, `src/app/[username]/loading.tsx`, `src/app/api/og/[username]/route.tsx`, `src/components/share/*`, real API wiring, error/loading states | **Completed — Approved (Awaiting Merge)** |
-| **Phase 4** | `phase-4-polish` | TBD based on QA findings | Gemini 4 Hydrogen / Claude Haiku 5.5 (`high`) | Responsive & a11y audit, SEO/OG verification, build/test gate, `README.md` Vercel deploy guide | Pending |
+| **Phase 3** | `t3/story-viewer-og-share-card` | Claude Opus 5.5 (`medium`) | Gemini 4 Hydrogen + Claude Haiku 5.5 (`high`) | `src/lib/wrapped/*`, `src/app/[username]/page.tsx`, `src/app/[username]/loading.tsx`, `src/app/api/og/[username]/route.tsx`, `src/components/share/*`, real API wiring, error/loading states | **Merged to `main`** |
+| **Phase 4** | `t3/final-polish-a11y-readme` | Gemini 4 Neon (`medium`) | Claude Haiku 5.5 (`high`) | Responsive & a11y polish, Canvas font/layout polish + helper tests, `.env.example`, `README.md` Vercel deploy guide | **Completed — Verified (Awaiting Final Merge)** |
 
 ---
 
@@ -57,3 +57,4 @@ Once `t3/scaffold-contracts-and-mocks` is merged into `main`, the following file
 - **2026-12-04 (Phase 2A):** Claude Opus 5.5 (`medium`) built GitHub GraphQL client, pure stats engine, Gemini AI copywriter + deterministic fallback, LRU/TTL cache, `/api/wrapped/[username]`, and 95 passing unit tests. Gemini 4 Hydrogen (`high`) reviewed (`APPROVE WITH MINOR FIXES`); applied `createGoogleGenerativeAI` explicit key fix, `gemini-2.5-flash` default, and GraphQL `Retry-After` preservation.
 - **2026-12-04 (Phase 2B):** Gemini 4 Neon (`medium`) built dark kinetic design system, Landing page, `/demo` viewer, `StoryPlayer`, and 7 animated Framer Motion slides. Claude Haiku 5.5 (`high`) reviewed (`APPROVE WITH MINOR FIXES`); changed `renderShareActions` to serializable `shareActions?: ReactNode`, added `id="wrapped-summary-card"`, fixed rAF tab-resume clamping, keyboard modifiers/repeat guards, `AnimatedCounter` SSR hydration, `SummarySlide` timer cleanup, and a11y polish.
 - **2026-12-04 (Phase 3):** Claude Opus 5.5 (`medium`) built shared server service (`src/lib/wrapped/service.ts`), `/[username]` viewer + `generateMetadata` + loading skeleton + 6-state `WrappedErrorView`, dynamic `/api/og/[username]` (1200×630 `next/og`), and pure Canvas 2D 1080×1920 PNG exporter + `ShareActions` (103/103 tests). Double-reviewed in `high` effort by Gemini 4 Hydrogen (`APPROVE`) and Claude Haiku 5.5 (`APPROVE WITH MINOR FIXES`); applied empty-env guard in `getSiteUrl`, OG flex wrapping, Safari native-share fallback & 10s blob revoke, `motion-reduce:animate-none` in `loading.tsx`, and footer WCAG AA contrast.
+- **2026-12-04 (Phase 4):** Gemini 4 Neon (`medium`) polished mobile overflow & WCAG AA contrast across slides/landing/loading/error views, added explicit Canvas font loading + emoji/legend bounds + 13 unit tests (116/116 total), updated `.env.example`, and wrote `README.md` with Vercel deploy guide. Claude Haiku 5.5 (`high`) caught scrollbar-click story-advance and UTF-16 `README.md`; both blocking fixes plus `role="alert"` restoration and Node 24+ docs applied and verified.
