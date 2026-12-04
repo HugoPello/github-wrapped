@@ -1,11 +1,69 @@
 @import "tailwindcss";
 
-:root {
-  --background: #0b0b12;
-  --foreground: #f5f5f7;
+@theme inline {
+  --font-sans: var(--font-display), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-obsidian: #07070c;
+  --color-surface: #11111a;
+  --color-acid: #b8ff3b;
+  --color-violet-glow: #a855f7;
+  --color-solar: #ffb020;
+  --color-cyber: #22d3ee;
+  --color-coral: #fb7185;
+  --color-indigo-glow: #818cf8;
 }
 
+:root {
+  color-scheme: dark;
+  --background: #07070c;
+  --foreground: #f6f6fa;
+}
+
+html,
 body {
-  background: var(--background);
+  background-color: var(--background);
   color: var(--foreground);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+/* Subtle dot-grid texture for hero & story backdrops */
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Tactile film-grain noise overlay (inline SVG, zero network requests) */
+.bg-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+}
+
+/* Tabular numerals for counters and metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes ambient-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -10px, 0) scale(1.03);
+  }
+}
+
+.animate-ambient-float {
+  animation: ambient-float 9s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-ambient-float {
+    animation: none;
+  }
 }
