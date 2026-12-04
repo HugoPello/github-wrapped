@@ -36,6 +36,20 @@ function isInteractiveTarget(target: EventTarget | null): boolean {
   return target.closest(INTERACTIVE_SELECTOR) !== null;
 }
 
+function isScrollbarClick(event: ReactPointerEvent<HTMLDivElement>): boolean {
+  let node: Element | null = event.target instanceof Element ? event.target : null;
+  while (node && node !== event.currentTarget) {
+    if (node instanceof HTMLElement && node.scrollHeight > node.clientHeight) {
+      const rect = node.getBoundingClientRect();
+      if (event.clientX - rect.left >= node.clientWidth) {
+        return true;
+      }
+    }
+    node = node.parentElement;
+  }
+  return false;
+}
+
 export function StoryPlayer({
   data,
   onReplay,
@@ -201,7 +215,7 @@ export function StoryPlayer({
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.button !== 0 && event.pointerType === "mouse") return;
-    if (isInteractiveTarget(event.target)) return;
+    if (isInteractiveTarget(event.target) || isScrollbarClick(event)) return;
 
     pointerDownActiveRef.current = true;
     heldLongEnoughRef.current = false;
@@ -217,7 +231,7 @@ export function StoryPlayer({
     const wasHeld = heldLongEnoughRef.current;
     clearHold();
 
-    if (wasHeld || isInteractiveTarget(event.target)) {
+    if (wasHeld || isInteractiveTarget(event.target) || isScrollbarClick(event)) {
       return;
     }
 

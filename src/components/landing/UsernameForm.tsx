@@ -3,8 +3,8 @@
 import { ArrowRight, Play, Sparkles } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useState, type FormEvent } from "react";
 import {
   DEFAULT_WRAPPED_YEAR,
   SUPPORTED_YEARS,
@@ -19,12 +19,23 @@ function sanitizeUsername(raw: string): string {
 
 export function UsernameForm() {
   const router = useRouter();
+  const pathname = usePathname();
   const prefersReducedMotion = useReducedMotion();
 
   const [input, setInput] = useState("");
   const [year, setYear] = useState<SupportedYear>(DEFAULT_WRAPPED_YEAR);
   const [error, setError] = useState<string | null>(null);
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedPathname, setSubmittedPathname] = useState<string | null>(null);
+  const isSubmitting = submittedPathname === pathname;
+
+  // Safety reset if navigation is cancelled or the user stays on this page.
+  useEffect(() => {
+    if (!isSubmitting) return;
+    const timer = window.setTimeout(() => {
+      setSubmittedPathname(null);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [isSubmitting]);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -43,7 +54,7 @@ export function UsernameForm() {
     }
 
     setError(null);
-    setIsSubmitting(true);
+    setSubmittedPathname(pathname);
     router.push(`/${encodeURIComponent(cleaned)}?year=${year}`);
   }
 
@@ -52,7 +63,7 @@ export function UsernameForm() {
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Year Selector Pill Bar */}
         <div className="flex items-center justify-between gap-3">
-          <span className="font-mono text-xs tracking-[0.16em] text-white/55 uppercase">
+          <span className="font-mono text-xs tracking-[0.16em] text-white/60 uppercase">
             Select Year
           </span>
           <div
@@ -67,7 +78,10 @@ export function UsernameForm() {
                   key={option}
                   type="button"
                   aria-pressed={active}
-                  onClick={() => setYear(option)}
+                  onClick={() => {
+                    setYear(option);
+                    if (isSubmitting) setSubmittedPathname(null);
+                  }}
                   className={`relative rounded-full px-4 py-1.5 font-mono text-xs font-semibold transition-colors ${
                     active ? "text-[#07070c]" : "text-white/65 hover:text-white"
                   }`}
@@ -112,10 +126,11 @@ export function UsernameForm() {
                   const value = event.target.value;
                   setInput(value.startsWith("@") ? value.slice(1) : value);
                   if (error) setError(null);
+                  if (isSubmitting) setSubmittedPathname(null);
                 }}
                 aria-invalid={error !== null}
                 aria-describedby={error ? "username-error" : undefined}
-                className={`h-13 w-full rounded-2xl border bg-white/[0.05] pr-4 pl-9 font-mono text-base text-white placeholder:text-white/30 backdrop-blur-md transition focus:outline-none ${
+                className={`h-13 w-full rounded-2xl border bg-white/[0.05] pr-4 pl-9 font-mono text-base text-white placeholder:text-white/50 backdrop-blur-md transition focus:outline-none ${
                   error
                     ? "border-[#fb7185]/70 focus:border-[#fb7185] focus:ring-2 focus:ring-[#fb7185]/25"
                     : "border-white/15 focus:border-[#b8ff3b]/70 focus:ring-2 focus:ring-[#b8ff3b]/20"
@@ -157,7 +172,7 @@ export function UsernameForm() {
           Watch Live Demo
         </Link>
 
-        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white/45">
+        <span className="inline-flex items-center gap-1.5 font-mono text-xs text-white/60">
           <Sparkles className="h-3.5 w-3.5 text-[#a855f7]" aria-hidden="true" />
           No sign-in or API keys needed
         </span>

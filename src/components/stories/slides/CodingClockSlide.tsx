@@ -82,7 +82,7 @@ export function CodingClockSlide({ data }: CodingClockSlideProps) {
         {...enter(0.16)}
         className="rounded-3xl border border-white/10 bg-white/[0.04] p-4 backdrop-blur-md"
       >
-        <div className="mb-3 flex items-center justify-between font-mono text-[10px] tracking-wider text-white/50 uppercase">
+        <div className="mb-3 flex items-center justify-between font-mono text-[10px] tracking-wider text-white/60 uppercase">
           <span>24h Commit Pulse</span>
           <span>
             {stats.sampledCommitCount > 0
@@ -140,7 +140,7 @@ export function CodingClockSlide({ data }: CodingClockSlideProps) {
         </div>
 
         {/* Hour Axis Labels */}
-        <div className="mt-2 flex justify-between font-mono text-[10px] text-white/45">
+        <div className="mt-2 flex justify-between font-mono text-[10px] text-white/60">
           <span>12a</span>
           <span>6a</span>
           <span>12p</span>
@@ -161,7 +161,7 @@ export function CodingClockSlide({ data }: CodingClockSlideProps) {
           <p className="mt-1 font-mono text-2xl font-bold text-[#c7d2fe] tabular-nums">
             {stats.lateNightPercentage.toFixed(0)}%
           </p>
-          <p className="mt-0.5 text-[11px] text-white/55">10 PM – 5 AM</p>
+          <p className="mt-0.5 text-[11px] text-white/60">10 PM – 5 AM</p>
         </motion.div>
 
         <motion.div
@@ -174,7 +174,7 @@ export function CodingClockSlide({ data }: CodingClockSlideProps) {
           <p className="mt-1 font-mono text-2xl font-bold text-[#f5d0fe] tabular-nums">
             {stats.weekendPercentage.toFixed(0)}%
           </p>
-          <p className="mt-0.5 text-[11px] text-white/55">Sat &amp; Sun</p>
+          <p className="mt-0.5 text-[11px] text-white/60">Sat &amp; Sun</p>
         </motion.div>
       </div>
 

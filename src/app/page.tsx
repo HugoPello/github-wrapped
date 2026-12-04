@@ -142,7 +142,7 @@ export default function HomePage() {
       </main>
 
       {/* Footer */}
-      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-5 font-mono text-xs text-white/45">
+      <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-5 font-mono text-xs text-white/60">
         <p>Public GitHub profiles only. Zero OAuth, zero tracking.</p>
         <p>Tap, hold, or use arrow keys inside stories.</p>
       </footer>

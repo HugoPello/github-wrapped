@@ -1,6 +1,6 @@
 export default function WrappedLoading() {
   return (
-    <div className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#06060b] sm:px-6 sm:py-5">
+    <main className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#06060b] sm:px-6 sm:py-5">
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 hidden sm:block"
@@ -14,7 +14,6 @@ export default function WrappedLoading() {
       <section
         role="status"
         aria-live="polite"
-        aria-busy="true"
         className="relative flex h-dvh w-full flex-col overflow-hidden sm:aspect-[9/16] sm:h-[min(840px,calc(100dvh-2.5rem))] sm:w-auto sm:max-w-[460px] sm:rounded-[2rem] sm:border sm:border-white/15 sm:shadow-[0_28px_100px_rgba(0,0,0,0.75)]"
         style={{
           background:
@@ -48,8 +47,8 @@ export default function WrappedLoading() {
             <p className="font-mono text-[11px] font-semibold tracking-[0.25em] text-[#b8ff3b] uppercase">
               GitHub Wrapped
             </p>
-            <p className="text-2xl font-bold tracking-tight text-white">Unwrapping your year in code...</p>
-            <p className="text-sm text-white/55">Counting commits, streaks, and questionable 3 a.m. pushes.</p>
+            <h1 className="text-2xl font-bold tracking-tight text-white">Unwrapping your year in code...</h1>
+            <p className="text-sm text-white/60">Counting commits, streaks, and questionable 3 a.m. pushes.</p>
           </div>
           <div aria-hidden="true" className="grid w-full max-w-[280px] grid-cols-2 gap-2.5">
             {Array.from({ length: 4 }, (_, i) => (
@@ -58,6 +57,6 @@ export default function WrappedLoading() {
           </div>
         </div>
       </section>
-    </div>
+    </main>
   );
 }
