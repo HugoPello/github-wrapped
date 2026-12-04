@@ -124,7 +124,11 @@ function buildStatCells(data: WrappedData): StatCell[] {
       value: `${numberFormat.format(stats.longestStreak)} day${stats.longestStreak === 1 ? "" : "s"}`,
       accent: CYAN,
     },
-    { label: "Peak Month", value: stats.busiestMonth.label, accent: AMBER },
+    {
+      label: "Peak Month",
+      value: stats.busiestMonth.contributions > 0 ? stats.busiestMonth.label : "—",
+      accent: AMBER,
+    },
     fourth,
   ];
 }
@@ -199,7 +203,8 @@ export function drawShareCard(
   ctx.textAlign = "center";
   ctx.font = `150px ${EMOJI_FONT}`;
   ctx.fillStyle = TEXT;
-  ctx.fillText(copy.archetypeEmoji, W / 2, y + 170);
+  const emojiMaxW = innerW - 80;
+  ctx.fillText(fitText(ctx, copy.archetypeEmoji, emojiMaxW), W / 2, y + 170, emojiMaxW);
   ctx.font = `700 60px ${fonts.display}`;
   ctx.fillText(fitText(ctx, copy.archetypeTitle, innerW - 80), W / 2, y + 262);
   ctx.font = `500 32px ${fonts.display}`;
@@ -233,8 +238,9 @@ export function drawShareCard(
   });
 
   // Languages
+  const QUOTE_Y = 1600;
   y = 1400;
-  const languages = stats.topLanguages.slice(0, 5);
+  const languages = stats.topLanguages.slice(0, 6);
   ctx.fillStyle = FAINT;
   ctx.font = `600 24px ${fonts.mono}`;
   ctx.fillText("TOP LANGUAGES", PAD, y);
@@ -257,17 +263,21 @@ export function drawShareCard(
     }
     ctx.restore();
 
-    // Legend (wraps across rows)
+    // Legend (clamped per item and capped above the quote panel to prevent overlap)
+    const legendRowStep = 44;
+    const maxLegendY = QUOTE_Y - 36;
+    const maxLegendLabelW = Math.min(360, innerW - 28);
     let lx = PAD;
-    let ly = y + barH + 52;
+    let ly = y + barH + 48;
     ctx.font = `500 28px ${fonts.display}`;
     for (const lang of languages) {
-      const label = `${lang.name} ${lang.percentage.toFixed(0)}%`;
-      const itemW = 28 + ctx.measureText(label).width + 40;
+      const label = fitText(ctx, `${lang.name} ${lang.percentage.toFixed(0)}%`, maxLegendLabelW);
+      const itemW = 28 + ctx.measureText(label).width + 36;
       if (lx + itemW > PAD + innerW && lx > PAD) {
         lx = PAD;
-        ly += 46;
+        ly += legendRowStep;
       }
+      if (ly > maxLegendY) break;
       ctx.fillStyle = lang.color;
       ctx.beginPath();
       ctx.arc(lx + 9, ly - 9, 9, 0, Math.PI * 2);
@@ -279,11 +289,11 @@ export function drawShareCard(
   } else {
     ctx.fillStyle = MUTED;
     ctx.font = `500 28px ${fonts.display}`;
-    ctx.fillText("No languages detected this year", PAD, y + barH + 52);
+    ctx.fillText("No languages detected this year", PAD, y + barH + 48);
   }
 
   // Share quote
-  y = 1600;
+  y = QUOTE_Y;
   roundRect(ctx, PAD, y, innerW, 180, 28);
   ctx.fillStyle = "rgba(0, 0, 0, 0.35)";
   ctx.fill();
@@ -304,16 +314,36 @@ export function drawShareCard(
   ctx.textAlign = "left";
 }
 
+async function loadShareCardFonts(fonts: ShareCardFonts): Promise<void> {
+  if (typeof document === "undefined" || !document.fonts) return;
+  try {
+    if (typeof document.fonts.load === "function") {
+      await Promise.allSettled([
+        document.fonts.load(`500 32px ${fonts.display}`),
+        document.fonts.load(`700 64px ${fonts.display}`),
+        document.fonts.load(`600 24px ${fonts.mono}`),
+        document.fonts.load(`700 32px ${fonts.mono}`),
+      ]);
+    }
+    if (document.fonts.ready) {
+      await document.fonts.ready;
+    }
+  } catch {
+    // Fall back to system fonts if the Font Loading API rejects.
+  }
+}
+
 /** Creates an offscreen canvas with the rendered share card. Browser-only. */
 export async function createShareCardCanvas(data: WrappedData): Promise<HTMLCanvasElement> {
   if (typeof document === "undefined") throw new Error("Share card rendering requires a browser.");
-  if (document.fonts?.ready) await document.fonts.ready;
+  const fonts = resolveShareCardFonts();
+  await loadShareCardFonts(fonts);
   const canvas = document.createElement("canvas");
   canvas.width = SHARE_CARD_WIDTH;
   canvas.height = SHARE_CARD_HEIGHT;
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Canvas 2D is not supported in this browser.");
-  drawShareCard(ctx, data, resolveShareCardFonts());
+  drawShareCard(ctx, data, fonts);
   return canvas;
 }
 

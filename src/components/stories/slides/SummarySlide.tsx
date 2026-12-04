@@ -73,12 +73,12 @@ export function SummarySlide({
         };
 
   return (
-    <div className="flex h-full flex-col justify-between px-5 pt-3 pb-5">
+    <div className="flex h-full flex-col justify-between gap-2.5 overflow-y-auto px-4 pt-2 pb-4 sm:gap-3.5 sm:px-5 sm:pt-3 sm:pb-5">
       {/* Screenshot-Worthy Bento Summary Card */}
       <motion.div
         id="wrapped-summary-card"
         {...enter(0.06)}
-        className="relative flex flex-1 flex-col justify-between overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.08] via-[#0d0d16]/90 to-[#090910] p-4 shadow-[0_18px_60px_rgba(0,0,0,0.55)] backdrop-blur-xl"
+        className="relative flex shrink-0 flex-col justify-between overflow-hidden rounded-3xl border border-white/15 bg-gradient-to-b from-white/[0.08] via-[#0d0d16]/90 to-[#090910] p-3.5 shadow-[0_18px_60px_rgba(0,0,0,0.55)] backdrop-blur-xl sm:flex-1 sm:p-4"
       >
         {/* Decorative top accent hairline */}
         <div
@@ -102,7 +102,7 @@ export function SummarySlide({
               <p className="truncate font-mono text-sm font-bold text-white">
                 @{user.username}
               </p>
-              <p className="truncate text-xs text-white/55">
+              <p className="truncate text-xs text-white/60">
                 {user.name ?? "GitHub Developer"}
               </p>
             </div>
@@ -114,7 +114,7 @@ export function SummarySlide({
         </div>
 
         {/* Archetype Banner */}
-        <div className="mt-3.5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.045] px-3.5 py-3">
+        <div className="mt-2.5 flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.045] px-3 py-2.5 sm:mt-3.5 sm:px-3.5 sm:py-3">
           <span className="text-3xl leading-none select-none" aria-hidden="true">
             {copy.archetypeEmoji}
           </span>
@@ -129,9 +129,9 @@ export function SummarySlide({
         </div>
 
         {/* 2x2 Compact Bento Metrics */}
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
-            <p className="font-mono text-[10px] tracking-wider text-white/50 uppercase">
+        <div className="mt-2.5 grid grid-cols-2 gap-2 sm:mt-3">
+          <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-2.5 sm:p-3">
+            <p className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
               Contributions
             </p>
             <p className="mt-1 font-mono text-xl font-bold text-[#b8ff3b] tabular-nums">
@@ -139,9 +139,9 @@ export function SummarySlide({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
+          <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-2.5 sm:p-3">
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[10px] tracking-wider text-white/50 uppercase">
+              <p className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
                 Top Streak
               </p>
               <Flame className="h-3.5 w-3.5 text-[#ffb020]" aria-hidden="true" />
@@ -151,8 +151,8 @@ export function SummarySlide({
             </p>
           </div>
 
-          <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
-            <p className="font-mono text-[10px] tracking-wider text-white/50 uppercase">
+          <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-2.5 sm:p-3">
+            <p className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
               Top Language
             </p>
             <div className="mt-1 flex items-center gap-1.5">
@@ -173,9 +173,9 @@ export function SummarySlide({
             </div>
           </div>
 
-          <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-3">
+          <div className="rounded-2xl border border-white/8 bg-white/[0.035] p-2.5 sm:p-3">
             <div className="flex items-center justify-between">
-              <p className="font-mono text-[10px] tracking-wider text-white/50 uppercase">
+              <p className="font-mono text-[10px] tracking-wider text-white/60 uppercase">
                 Top Repo
               </p>
               <FolderGit2 className="h-3.5 w-3.5 text-[#22d3ee]" aria-hidden="true" />
@@ -188,7 +188,7 @@ export function SummarySlide({
 
         {/* Mini Language Color Strip */}
         {topThreeLangs.length > 0 ? (
-          <div className="mt-3 space-y-1.5">
+          <div className="mt-2.5 space-y-1.5 sm:mt-3">
             <div className="flex h-2 w-full overflow-hidden rounded-full bg-white/10">
               {topThreeLangs.map((lang) => (
                 <div
@@ -217,7 +217,7 @@ export function SummarySlide({
         ) : null}
 
         {/* Share Quote Footer */}
-        <div className="mt-3.5 flex items-start gap-2 rounded-xl border border-white/8 bg-black/40 px-3 py-2.5">
+        <div className="mt-2.5 flex items-start gap-2 rounded-xl border border-white/8 bg-black/40 px-3 py-2 sm:mt-3.5 sm:py-2.5">
           <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#b8ff3b]" aria-hidden="true" />
           <p className="text-xs leading-relaxed text-white/80">{copy.shareQuote}</p>
         </div>
@@ -227,7 +227,7 @@ export function SummarySlide({
       <motion.div
         {...enter(0.24)}
         data-story-interactive="true"
-        className="mt-3.5 flex flex-col gap-2"
+        className="flex shrink-0 flex-col gap-2"
       >
         <div className="grid grid-cols-2 gap-2">
           <button

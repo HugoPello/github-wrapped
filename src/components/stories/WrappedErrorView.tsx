@@ -2,6 +2,7 @@
 
 import { Clock, Home, KeyRound, RefreshCw, SearchX, Sparkles, TriangleAlert, UserX } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { ComponentType, ReactNode, SVGProps } from "react";
 import { SUPPORTED_YEARS, type WrappedApiError, type WrappedErrorCode } from "@/types/wrapped";
 
@@ -65,7 +66,10 @@ function DemoLink({ username, year, label = "Try Demo" }: { username: string; ye
   );
 }
 
-function describeError({ error, username, year }: WrappedErrorViewProps): { body: ReactNode; actions: ReactNode } {
+function describeError(
+  { error, username, year }: WrappedErrorViewProps,
+  onRetry: () => void,
+): { body: ReactNode; actions: ReactNode } {
   const handle = username ? `@${username}` : "that user";
   switch (error.code) {
     case "USER_NOT_FOUND":
@@ -139,7 +143,14 @@ function describeError({ error, username, year }: WrappedErrorViewProps): { body
         ),
         actions: (
           <>
-            <DemoLink username={username} year={year} />
+            <button type="button" onClick={onRetry} className={primaryClass}>
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              Try again
+            </button>
+            <Link href={demoHref(username, year)} className={secondaryClass}>
+              <Sparkles className="h-4 w-4" aria-hidden="true" />
+              Try Demo
+            </Link>
             <HomeLink label="Back home" />
           </>
         ),
@@ -149,7 +160,7 @@ function describeError({ error, username, year }: WrappedErrorViewProps): { body
         body: (
           <>
             <p>{error.message}</p>
-            <p className="mt-2 text-white/50">
+            <p className="mt-2 text-white/60">
               GitHub usernames use letters, numbers, and single hyphens (max 39 characters), and can&apos;t start or
               end with a hyphen.
             </p>
@@ -182,7 +193,7 @@ function describeError({ error, username, year }: WrappedErrorViewProps): { body
         body: <p>{error.message}</p>,
         actions: (
           <>
-            <button type="button" onClick={() => window.location.reload()} className={primaryClass}>
+            <button type="button" onClick={onRetry} className={primaryClass}>
               <RefreshCw className="h-4 w-4" aria-hidden="true" />
               Try again
             </button>
@@ -194,9 +205,10 @@ function describeError({ error, username, year }: WrappedErrorViewProps): { body
 }
 
 export function WrappedErrorView(props: WrappedErrorViewProps) {
+  const router = useRouter();
   const { error } = props;
   const { icon: Icon, accent, eyebrow, title } = PRESENTATION[error.code];
-  const { body, actions } = describeError(props);
+  const { body, actions } = describeError(props, () => router.refresh());
 
   return (
     <main className="relative flex min-h-dvh w-full items-center justify-center overflow-hidden bg-[#06060b] px-5 py-10">
@@ -224,9 +236,11 @@ export function WrappedErrorView(props: WrappedErrorViewProps) {
         <p className="font-mono text-[11px] font-semibold tracking-[0.22em] uppercase" style={{ color: accent }}>
           {eyebrow}
         </p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">{title}</h1>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+          {title}
+        </h1>
         <div className="mt-3 text-sm leading-relaxed text-white/70">{body}</div>
-        <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:justify-center">{actions}</div>
+        <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:justify-center">{actions}</div>
         <p className="mt-6 font-mono text-[10px] tracking-wider text-white/60 uppercase">
           GitHub Wrapped {props.year} · code {error.code}
         </p>
