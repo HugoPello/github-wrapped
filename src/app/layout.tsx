@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Space_Grotesk } from "next/font/google";
 import type { ReactNode } from "react";
+import { getSiteUrl } from "@/lib/site-url";
 import { DEFAULT_WRAPPED_YEAR } from "@/types/wrapped";
 import "./globals.css";
 
@@ -19,6 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: getSiteUrl(),
   title: {
     default: `GitHub Wrapped ${DEFAULT_WRAPPED_YEAR} — Your Year in Code`,
     template: "%s | GitHub Wrapped",
