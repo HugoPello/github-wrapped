@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { ShareActions } from "@/components/share/ShareActions";
 import { StoryPlayer } from "@/components/stories/StoryPlayer";
 import { getMockWrappedData } from "@/lib/mocks/wrapped-mock";
 import { DEFAULT_WRAPPED_YEAR } from "@/types/wrapped";
@@ -11,5 +12,5 @@ export const metadata: Metadata = {
 
 export default function DemoPage() {
   const demoData = getMockWrappedData();
-  return <StoryPlayer data={demoData} />;
+  return <StoryPlayer data={demoData} shareActions={<ShareActions data={demoData} />} />;
 }
