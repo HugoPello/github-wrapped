@@ -61,9 +61,9 @@ export function StoryPlayer({
   const [direction, setDirection] = useState<1 | -1>(1);
   const [isPaused, setIsPaused] = useState(false);
   const [isHolding, setIsHolding] = useState(false);
-  const [progress, setProgress] = useState(0);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const activeBarRef = useRef<HTMLSpanElement | null>(null);
   const holdTimerRef = useRef<number | null>(null);
   const pointerDownActiveRef = useRef(false);
   const heldLongEnoughRef = useRef(false);
@@ -73,53 +73,59 @@ export function StoryPlayer({
   const isFinalSlide = currentIndex === TOTAL_SLIDES - 1;
   const effectivelyPaused = isPaused || isHolding || isFinalSlide;
 
-  const goToSlide = useCallback((nextIndex: number) => {
-    setCurrentIndex((prev) => {
-      const clamped = Math.max(0, Math.min(TOTAL_SLIDES - 1, nextIndex));
-      if (clamped !== prev) {
-        setDirection(clamped > prev ? 1 : -1);
-      }
-      return clamped;
-    });
+  const resetActiveBar = useCallback(() => {
     progressRef.current = 0;
-    setProgress(0);
+    if (activeBarRef.current) {
+      activeBarRef.current.style.transform = "scaleX(0)";
+    }
   }, []);
+
+  const goToSlide = useCallback(
+    (nextIndex: number) => {
+      setCurrentIndex((prev) => {
+        const clamped = Math.max(0, Math.min(TOTAL_SLIDES - 1, nextIndex));
+        if (clamped !== prev) {
+          setDirection(clamped > prev ? 1 : -1);
+        }
+        return clamped;
+      });
+      resetActiveBar();
+    },
+    [resetActiveBar],
+  );
 
   const goNext = useCallback(() => {
     setCurrentIndex((prev) => {
       if (prev >= TOTAL_SLIDES - 1) return prev;
       setDirection(1);
-      progressRef.current = 0;
-      setProgress(0);
       return prev + 1;
     });
-  }, []);
+    resetActiveBar();
+  }, [resetActiveBar]);
 
   const goPrev = useCallback(() => {
     setCurrentIndex((prev) => {
-      if (prev <= 0) {
-        progressRef.current = 0;
-        setProgress(0);
-        return prev;
-      }
+      if (prev <= 0) return prev;
       setDirection(-1);
-      progressRef.current = 0;
-      setProgress(0);
       return prev - 1;
     });
-  }, []);
+    resetActiveBar();
+  }, [resetActiveBar]);
 
   const handleReplay = useCallback(() => {
     setDirection(-1);
     setCurrentIndex(0);
-    progressRef.current = 0;
-    setProgress(0);
+    resetActiveBar();
     setIsPaused(false);
     onReplay?.();
-  }, [onReplay]);
+  }, [onReplay, resetActiveBar]);
 
-  // Smooth requestAnimationFrame progress timer with auto-advance
+  // Smooth requestAnimationFrame progress bar with auto-advance (zero React re-renders per frame)
   useEffect(() => {
+    if (activeBarRef.current && !isFinalSlide) {
+      activeBarRef.current.style.transform = `scaleX(${progressRef.current})`;
+    }
+
     if (effectivelyPaused || activeTheme.durationMs <= 0) {
       return;
     }
@@ -128,18 +134,23 @@ export function StoryPlayer({
     let lastTime = performance.now();
 
     const tick = (now: number) => {
-      const delta = Math.min(now - lastTime, 250);
+      const delta = Math.max(0, Math.min(now - lastTime, 250));
       lastTime = now;
 
       const next = progressRef.current + delta / activeTheme.durationMs;
       if (next >= 1) {
         progressRef.current = 0;
+        if (activeBarRef.current) {
+          activeBarRef.current.style.transform = "scaleX(1)";
+        }
         goNext();
         return;
       }
 
       progressRef.current = next;
-      setProgress(next);
+      if (activeBarRef.current) {
+        activeBarRef.current.style.transform = `scaleX(${next})`;
+      }
       frameId = window.requestAnimationFrame(tick);
     };
 
@@ -147,7 +158,7 @@ export function StoryPlayer({
     return () => {
       window.cancelAnimationFrame(frameId);
     };
-  }, [effectivelyPaused, activeTheme.durationMs, currentIndex, goNext]);
+  }, [effectivelyPaused, isFinalSlide, activeTheme.durationMs, currentIndex, goNext]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -338,14 +349,9 @@ export function StoryPlayer({
             aria-label="Story slides"
           >
             {SLIDE_THEMES.map((theme, index) => {
-              const fillPercent =
-                index < currentIndex
-                  ? 100
-                  : index === currentIndex
-                    ? isFinalSlide
-                      ? 100
-                      : Math.min(100, Math.max(0, progress * 100))
-                    : 0;
+              const isActiveProgress = index === currentIndex && !isFinalSlide;
+              const staticScale =
+                index < currentIndex || (index === currentIndex && isFinalSlide) ? 1 : 0;
 
               return (
                 <button
@@ -359,11 +365,14 @@ export function StoryPlayer({
                 >
                   <span className="block h-[3px] w-full overflow-hidden rounded-full bg-white/20">
                     <span
-                      className="block h-full rounded-full transition-[width] duration-75 ease-linear"
+                      ref={isActiveProgress ? activeBarRef : undefined}
+                      className={`block h-full w-full origin-left rounded-full ${
+                        isActiveProgress ? "scale-x-0 will-change-transform" : ""
+                      }`}
                       style={{
-                        width: `${fillPercent}%`,
                         backgroundColor:
                           index === currentIndex ? activeTheme.accent : "#ffffff",
+                        ...(isActiveProgress ? {} : { transform: `scaleX(${staticScale})` }),
                       }}
                     />
                   </span>
