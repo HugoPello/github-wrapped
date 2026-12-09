@@ -109,7 +109,7 @@ async function executeGraphQL<T>(request: GraphQLRequest<T>, options: GitHubClie
         Authorization: `Bearer ${token}`,
         "Content-Type": "application/json",
         Accept: "application/vnd.github+json",
-        "User-Agent": "github-wrapped",
+        "User-Agent": process.env.GITHUB_USER_AGENT?.trim() || "github-wrapped/1.0 (+https://github.com)",
       },
       body: JSON.stringify({ query: request.query, variables: request.variables }),
       signal: AbortSignal.timeout(options.timeoutMs ?? DEFAULT_TIMEOUT_MS),

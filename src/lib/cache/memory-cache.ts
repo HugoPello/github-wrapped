@@ -11,7 +11,7 @@ export const DEFAULT_CACHE_MAX_ENTRIES = 500;
  */
 export interface WrappedCache {
   get(username: string, year: number): Promise<WrappedData | null>;
-  set(username: string, year: number, data: WrappedData): Promise<void>;
+  set(username: string, year: number, data: WrappedData, ttlMs?: number): Promise<void>;
   delete(username: string, year: number): Promise<boolean>;
   clear(): Promise<void>;
 }
@@ -67,10 +67,11 @@ export class MemoryWrappedCache implements WrappedCache {
     return entry.data;
   }
 
-  async set(username: string, year: number, data: WrappedData): Promise<void> {
+  async set(username: string, year: number, data: WrappedData, ttlMs?: number): Promise<void> {
     const key = buildCacheKey(username, year);
+    const effectiveTtl = ttlMs !== undefined ? Math.max(0, ttlMs) : this.ttlMs;
     this.entries.delete(key);
-    this.entries.set(key, { data, expiresAt: this.now() + this.ttlMs });
+    this.entries.set(key, { data, expiresAt: this.now() + effectiveTtl });
     this.evict();
   }
 

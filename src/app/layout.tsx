@@ -26,7 +26,7 @@ export const metadata: Metadata = {
     template: "%s | GitHub Wrapped",
   },
   description:
-    "Turn any public GitHub profile into an animated, Spotify Wrapped-style story of commits, top languages, coding clock, and AI-roasted developer archetypes.",
+    "Turn any public GitHub profile into an animated, story-style recap of commits, top languages, coding clock, and AI-roasted developer archetypes.",
   openGraph: {
     title: `GitHub Wrapped ${DEFAULT_WRAPPED_YEAR} — Your Year in Code`,
     description:

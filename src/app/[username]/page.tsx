@@ -67,6 +67,7 @@ export async function generateMetadata(props: WrappedPageProps): Promise<Metadat
   return {
     title,
     description,
+    robots: { index: false, follow: false },
     openGraph: { title, description, type: "website", images: [ogImage] },
     twitter: { card: "summary_large_image", title, description, images: [ogImage.url] },
   };

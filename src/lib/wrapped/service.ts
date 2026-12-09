@@ -61,6 +61,18 @@ function failure(error: WrappedApiError): WrappedResult {
   return { ok: false, error, status: WRAPPED_STATUS_BY_CODE[error.code] };
 }
 
+const PAST_YEAR_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function isOptedOutUsername(username: string): boolean {
+  const raw = process.env.OPT_OUT_USERNAMES;
+  if (!raw) return false;
+  const normalized = username.toLowerCase();
+  return raw
+    .split(",")
+    .map((entry) => entry.trim().replace(/^@+/, "").toLowerCase())
+    .some((entry) => entry.length > 0 && entry === normalized);
+}
+
 /** Concurrent requests for the same `(username, year)` share one in-flight build. */
 const inFlight = new Map<string, Promise<WrappedData>>();
 
@@ -93,7 +105,8 @@ async function getOrBuildWrapped(
 
   const promise = buildWrapped(username, year)
     .then(async (data) => {
-      await cache.set(username, year, data);
+      const ttlMs = year < DEFAULT_WRAPPED_YEAR ? PAST_YEAR_CACHE_TTL_MS : undefined;
+      await cache.set(username, year, data, ttlMs);
       return data;
     })
     .finally(() => inFlight.delete(key));
@@ -119,6 +132,10 @@ export async function getWrappedResult(
 
   if (!isValidGitHubUsername(username)) {
     return failure({ code: "INVALID_USERNAME", message: defaultErrorMessage("INVALID_USERNAME") });
+  }
+
+  if (isOptedOutUsername(username)) {
+    return failure({ code: "USER_NOT_FOUND", message: defaultErrorMessage("USER_NOT_FOUND") });
   }
 
   const year = parseWrappedYear(rawYear);

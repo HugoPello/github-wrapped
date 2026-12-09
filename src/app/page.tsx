@@ -91,7 +91,7 @@ export default function HomePage() {
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 rounded-full border border-[#b8ff3b]/30 bg-[#b8ff3b]/10 px-3.5 py-1 font-mono text-xs font-semibold tracking-wider text-[#b8ff3b] uppercase">
                 <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-                Spotify Wrapped for Developers
+                Year in Code — Story Edition
               </div>
 
               <h1 className="max-w-[14ch] text-5xl leading-[0.98] font-bold tracking-tight text-white sm:text-6xl lg:text-[4.25rem]">
@@ -143,8 +143,11 @@ export default function HomePage() {
 
       {/* Footer */}
       <footer className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-5 font-mono text-xs text-white/60">
-        <p>Public GitHub profiles only. Zero OAuth, zero tracking.</p>
-        <p>Tap, hold, or use arrow keys inside stories.</p>
+        <p>
+          Independent project, not affiliated with GitHub, Inc. Public GitHub
+          stats may be processed via Google Gemini API for humorous copy.
+        </p>
+        <p>Zero OAuth, zero tracking · Tap, hold, or use arrow keys.</p>
       </footer>
     </div>
   );
